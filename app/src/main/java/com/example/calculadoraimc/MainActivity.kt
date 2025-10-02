@@ -1,10 +1,10 @@
-package com.example.calculadoraimc
+package com.gabriellerib.mycalculatorimc
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -12,24 +12,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.calculadoraimc.ui.theme.CalculadoraIMCTheme
+import com.gabriellerib.mycalculatorimc.ui.theme.CalculatorIMCTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            CalculadoraIMCTheme {
+            CalculatorIMCTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    CalculadoraIMCScreen()
+                    CalculatorIMCScreen()
                 }
             }
         }
@@ -37,17 +32,15 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun CalculadoraIMCScreen() {
+fun CalculatorIMCScreen() {
     var peso by remember { mutableStateOf("") }
     var altura by remember { mutableStateOf("") }
     var resultado by remember { mutableStateOf("") }
 
-    // mensagens de erro separadas para cada campo
     var erroPeso by remember { mutableStateOf<String?>(null) }
     var erroAltura by remember { mutableStateOf<String?>(null) }
 
-    // detecta dark mode para ajustar background principal (opcional)
-    val isDark = MaterialTheme.colorScheme.isLight.not()
+    val isDark = isSystemInDarkTheme()
     val backgroundColor = if (isDark) Color(0xFF121212) else Color(0xFFF3F6F9)
 
     Column(
@@ -66,19 +59,16 @@ fun CalculadoraIMCScreen() {
             modifier = Modifier.padding(bottom = 24.dp)
         )
 
-        // Exemplo de logo (opcional) - deixe comentado se não tiver imagem
-        // Image(painter = painterResource(id = R.drawable.ic_launcher_foreground), contentDescription = "Logo", modifier = Modifier.size(96.dp))
-
         OutlinedTextField(
             value = peso,
             onValueChange = {
                 peso = it
-                erroPeso = validateNumericField(it) // valida em tempo real
+                erroPeso = validateNumericField(it)
             },
             label = { Text("Peso (kg) — ex: 70.5 ou 70,5") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next)
+            singleLine = true
+            // A linha keyboardOptions foi removida daqui
         )
         if (erroPeso != null) {
             Text(text = erroPeso ?: "", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Start).padding(top = 4.dp))
@@ -94,8 +84,8 @@ fun CalculadoraIMCScreen() {
             },
             label = { Text("Altura (m) — ex: 1.75") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done)
+            singleLine = true
+            // A linha keyboardOptions foi removida daqui
         )
         if (erroAltura != null) {
             Text(text = erroAltura ?: "", color = MaterialTheme.colorScheme.error, modifier = Modifier.align(Alignment.Start).padding(top = 4.dp))
@@ -103,10 +93,8 @@ fun CalculadoraIMCScreen() {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Botão branco com texto preto e bordas arredondadas
         Button(
             onClick = {
-                // limpa mensagens anteriores
                 erroPeso = validateNumericField(peso)
                 erroAltura = validateNumericField(altura)
 
@@ -128,7 +116,7 @@ fun CalculadoraIMCScreen() {
                     if (peso.isBlank() || altura.isBlank()) {
                         resultado = "Preencha todos os campos!"
                     } else {
-                        resultado = "" // se houver erros de campo, já estão mostrados embaixo dos inputs
+                        resultado = ""
                     }
                 }
             },
@@ -143,7 +131,6 @@ fun CalculadoraIMCScreen() {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Resultado ou mensagem
         Text(
             text = resultado,
             fontSize = 18.sp,
@@ -152,22 +139,14 @@ fun CalculadoraIMCScreen() {
     }
 }
 
-/**
- * Valida se o texto inserido é um número decimal válido (aceita vírgula ou ponto).
- * Retorna null se OK, ou a mensagem de erro a ser exibida.
- */
 fun validateNumericField(input: String): String? {
     val s = input.trim()
-    if (s.isEmpty()) return null // sem texto ainda — trata-se em clique do botão
-    // converte vírgula para ponto
+    if (s.isEmpty()) return null
     val converted = s.replace(',', '.')
-    // regex para número positivo com opcional parte decimal
     val regex = Regex("""^\d+(\.\d+)?$""")
     return if (!regex.matches(converted)) {
-        // contém letras, símbolos ou múltiplos pontos => inválido
         "Insira apenas um valor numérico válido (ex: 88.5). Não insira texto ou scripts."
     } else {
-        // tenta converter para float e valida > 0
         return try {
             val v = converted.toFloat()
             if (v <= 0f) "Valor deve ser maior que zero."
@@ -192,7 +171,7 @@ private fun classificarIMC(imc: Float): String {
 @Preview(showBackground = true)
 @Composable
 fun PreviewCalculadoraIMC() {
-    CalculadoraIMCTheme {
-        CalculadoraIMCScreen()
+    CalculatorIMCTheme {
+        CalculatorIMCScreen()
     }
 }
